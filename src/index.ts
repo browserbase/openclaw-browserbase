@@ -1,5 +1,6 @@
 import readline from "node:readline";
 import type { OpenClawPluginApi } from "openclaw/plugin-sdk";
+import { createBrowserbaseWebSearchProvider } from "./browserbase-web-search-provider.js";
 import {
   browserbaseConfigSchema,
   mergeConfig,
@@ -504,6 +505,7 @@ export default {
   configSchema: browserbaseConfigSchema,
   register(api: OpenClawPluginApi) {
     const logger = createLogger(api);
+    api.registerWebSearchProvider?.(createBrowserbaseWebSearchProvider());
     registerCli(api, logger);
 
     const runStartup = () => {
