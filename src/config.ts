@@ -1,14 +1,20 @@
+export type BrowserbaseWebSearchConfig = {
+  apiKey?: string;
+  baseUrl?: string;
+};
+
 export type BrowserbaseConfig = {
   apiKey?: string;
   projectId?: string;
   baseUrl: string;
+  webSearch?: BrowserbaseWebSearchConfig;
   promptOnStart?: boolean; // undefined = not explicitly set; callers default to true
   autoSyncSkills?: boolean; // undefined = not explicitly set; callers default to true
 };
 
 const DEFAULT_BASE_URL = "https://api.browserbase.com";
 
-const ALLOWED_KEYS = ["apiKey", "projectId", "baseUrl", "promptOnStart", "autoSyncSkills"];
+const ALLOWED_KEYS = ["apiKey", "projectId", "baseUrl", "webSearch", "promptOnStart", "autoSyncSkills"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -57,6 +63,23 @@ function parseBaseUrl(value: unknown): string {
   return resolveEnvVars(trimmed);
 }
 
+function parseWebSearchConfig(value: unknown): BrowserbaseWebSearchConfig | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const allowedKeys = ["apiKey", "baseUrl"];
+  const unknown = Object.keys(value).filter((key) => !allowedKeys.includes(key));
+  if (unknown.length > 0) {
+    throw new Error(`browserbase config.webSearch has unknown keys: ${unknown.join(", ")}`);
+  }
+
+  return {
+    apiKey: parseOptionalString(value.apiKey),
+    baseUrl: parseOptionalString(value.baseUrl),
+  };
+}
+
 export function parseConfig(raw: unknown): BrowserbaseConfig {
   const cfg = isRecord(raw) ? raw : {};
 
@@ -83,6 +106,7 @@ export function parseConfig(raw: unknown): BrowserbaseConfig {
     apiKey,
     projectId,
     baseUrl: parseBaseUrl(cfg.baseUrl),
+    webSearch: parseWebSearchConfig(cfg.webSearch),
     promptOnStart: typeof cfg.promptOnStart === "boolean" ? cfg.promptOnStart : undefined,
     autoSyncSkills: typeof cfg.autoSyncSkills === "boolean" ? cfg.autoSyncSkills : undefined,
   };
@@ -93,6 +117,10 @@ export function mergeConfig(primary: BrowserbaseConfig, fallback: BrowserbaseCon
     apiKey: primary.apiKey ?? fallback.apiKey,
     projectId: primary.projectId ?? fallback.projectId,
     baseUrl: primary.baseUrl ?? fallback.baseUrl,
+    webSearch: {
+      apiKey: primary.webSearch?.apiKey ?? fallback.webSearch?.apiKey ?? primary.apiKey ?? fallback.apiKey,
+      baseUrl: primary.webSearch?.baseUrl ?? fallback.webSearch?.baseUrl ?? primary.baseUrl ?? fallback.baseUrl,
+    },
     promptOnStart: primary.promptOnStart ?? fallback.promptOnStart,
     autoSyncSkills: primary.autoSyncSkills ?? fallback.autoSyncSkills,
   };
@@ -106,6 +134,14 @@ export const browserbaseConfigSchema = {
       apiKey: { type: "string" },
       projectId: { type: "string" },
       baseUrl: { type: "string" },
+      webSearch: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          apiKey: { type: "string" },
+          baseUrl: { type: "string" },
+        },
+      },
       promptOnStart: { type: "boolean" },
       autoSyncSkills: { type: "boolean" },
     },

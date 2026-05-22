@@ -4,6 +4,9 @@
   "description": "Browse the web with anti-bot stealth, automatic CAPTCHA solving, and residential proxies. Automates browser interactions via natural language with full JavaScript rendering.",
   "version": "0.1.0",
   "kind": "tool",
+  "providerAuthEnvVars": {
+    "browserbase-search": ["BROWSERBASE_API_KEY"]
+  },
   "uiHints": {
     "apiKey": {
       "label": "Browserbase API Key",
@@ -21,6 +24,18 @@
       "placeholder": "https://api.browserbase.com",
       "advanced": true
     },
+    "webSearch.apiKey": {
+      "label": "Browserbase Search API Key",
+      "sensitive": true,
+      "placeholder": "bb_...",
+      "help": "Optional dedicated API key for Browserbase Search. Falls back to plugins.entries.browserbase.config.apiKey or ${BROWSERBASE_API_KEY}."
+    },
+    "webSearch.baseUrl": {
+      "label": "Browserbase Search Base URL",
+      "placeholder": "https://api.browserbase.com/v1/search",
+      "help": "Optional Browserbase Search API base URL override.",
+      "advanced": true
+    },
     "promptOnStart": {
       "label": "Prompt On Startup",
       "help": "Prompt interactively for credentials if missing (TTY only).",
@@ -32,6 +47,12 @@
       "advanced": true
     }
   },
+  "contracts": {
+    "webSearchProviders": ["browserbase-search"]
+  },
+  "configContracts": {
+    "compatibilityRuntimePaths": ["tools.web.search.apiKey"]
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -39,6 +60,14 @@
       "apiKey": { "type": "string" },
       "projectId": { "type": "string" },
       "baseUrl": { "type": "string" },
+      "webSearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "apiKey": { "type": ["string", "object"] },
+          "baseUrl": { "type": "string" }
+        }
+      },
       "promptOnStart": { "type": "boolean" },
       "autoSyncSkills": { "type": "boolean" }
     },

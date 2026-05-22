@@ -1,7 +1,7 @@
 {
   "name": "@browserbasehq/openclaw-browserbase",
   "version": "0.1.0",
-  "description": "OpenClaw plugin for cloud browser automation with anti-bot stealth, CAPTCHA solving, and residential proxies via Browserbase",
+  "description": "OpenClaw plugin for Browserbase browser automation and Browserbase Search",
   "packageManager": "pnpm@10.21.0",
   "type": "module",
   "main": "dist/index.js",
@@ -26,6 +26,7 @@
     "plugin",
     "browserbase",
     "browser",
+    "search",
     "automation",
     "web-scraping",
     "captcha",
@@ -38,12 +39,24 @@
   "author": "Browserbase",
   "license": "MIT",
   "peerDependencies": {
-    "openclaw": ">=2026.1.29"
+    "openclaw": ">=2026.5.20"
   },
   "openclaw": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "install": {
+      "clawhubSpec": "clawhub:@browserbasehq/openclaw-browserbase",
+      "npmSpec": "@browserbasehq/openclaw-browserbase",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.5.20"
+    },
+    "compat": {
+      "pluginApi": ">=2026.5.20"
+    },
+    "build": {
+      "openclawVersion": "2026.5.20"
+    }
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.5.0",

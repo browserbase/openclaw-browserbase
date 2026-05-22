@@ -6,7 +6,8 @@ It provides:
 
 - interactive Browserbase credential setup,
 - config status/env helpers,
-- dynamic skill sync from `github:browserbase/skills`.
+- dynamic skill sync from `github:browserbase/skills`,
+- native `web_search` via Browserbase Search.
 
 ## Install
 
@@ -36,6 +37,50 @@ openclaw browserbase skills status
 openclaw browserbase skills sync
 openclaw browserbase skills sync --ref main
 openclaw browserbase skills sync --dir ~/.openclaw/skills
+```
+
+## Browserbase Search
+
+This plugin also registers Browserbase Search as a native OpenClaw `web_search` provider.
+
+Configure it with:
+
+```bash
+openclaw configure --section web
+```
+
+Or set:
+
+```bash
+export BROWSERBASE_API_KEY=...
+```
+
+The provider id is `browserbase-search`.
+
+Optional plugin config:
+
+```json5
+{
+  plugins: {
+    entries: {
+      browserbase: {
+        config: {
+          webSearch: {
+            apiKey: "bb_...",
+            baseUrl: "https://api.browserbase.com/v1/search"
+          }
+        }
+      }
+    }
+  },
+  tools: {
+    web: {
+      search: {
+        provider: "browserbase-search"
+      }
+    }
+  }
+}
 ```
 
 ## Commands
